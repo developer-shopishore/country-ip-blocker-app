@@ -5,6 +5,7 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { useAppBridge } from "@shopify/app-bridge-react";
 import { PrismaClient } from "@prisma/client";
 import { authenticate } from "app/shopify.server";
+import type { configrationMode } from "@prisma/client";
 
 // Safe JSON parser for FormData arrays
 const safeJsonArray = (value: FormDataEntryValue | null): string[] => {
@@ -17,106 +18,48 @@ const safeJsonArray = (value: FormDataEntryValue | null): string[] => {
   }
 };
 
-// Loader Function
+//Loader Function
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  console.log("request", request);
   const { session } = await authenticate.admin(request);
-  const shop = session.shop;
-  const blacklistedCountries = await prisma.blacklist.findMany({
-    where: {
-      shop,
-    },
+  const config = await prisma.configration.findUnique({
+    where: { shop: session.shop },
   });
-  const whitelistedCountries = await prisma.whitelist.findMany({
-    where: {
-      shop,
-    },
-  });
+  const accessMode = config?.mode === "blacklist" ? "blocked" : "allowed";
   return {
-    session,
-    blacklist: blacklistedCountries,
-    whitelist: whitelistedCountries,
+    config,
+    accessMode,
   };
 };
-//Action Function
+//ACTION FUNCTION
 export const action = async ({ request }: ActionFunctionArgs) => {
   const { session } = await authenticate.admin(request);
   const formData = await request.formData();
-
-  const countries = safeJsonArray(formData.get("countries"));
+  const country = safeJsonArray(formData.get("countries"));
   const ip = safeJsonArray(formData.get("ip"));
-  const redirectUrl = formData.get("redirectUrl")?.toString() || "";
-  const countryMode = formData.get("countryMode");
+  const redirecturl = formData.get("redirecturl")?.toString() || null;
+  const uiMode = formData.get("countryMode") as "blocked" | "allowed";
+  const mode: configrationMode =
+    uiMode === "blocked" ? "blacklist" : "whitelist";
 
-  if (countryMode === "blocked") {
-    // Save blacklist
-    await prisma.blacklist.upsert({
-      where: { shop: session.shop },
-      update: {
-        countries: JSON.stringify(countries),
-        ip: JSON.stringify(ip),
-        redirectUrl,
-      },
-      create: {
-        shop: session.shop,
-        countries: JSON.stringify(countries),
-        ip: JSON.stringify(ip),
-        redirectUrl,
-      },
-    });
-
-    // Clear whitelist
-    await prisma.whitelist.deleteMany({
-      where: { shop: session.shop },
-    });
-
-    return null;
-  }
-
-  if (countryMode === "allowed") {
-    //Save whitelist
-    await prisma.whitelist.upsert({
-      where: { shop: session.shop },
-      update: {
-        countries: JSON.stringify(countries),
-        ip: JSON.stringify(ip),
-      },
-      create: {
-        shop: session.shop,
-        countries: JSON.stringify(countries),
-        ip: JSON.stringify(ip),
-      },
-    });
-
-    // Clear blacklist
-    await prisma.blacklist.deleteMany({
-      where: { shop: session.shop },
-    });
-
-    return null;
-  }
-
-  return null;
-};
-
-if (countryMode === "allowed") {
-  await prisma.whitelist.upsert({
+  await prisma.configration.upsert({
     where: { shop: session.shop },
     update: {
-      countries: JSON.stringify(countries),
+      mode,
+      country: JSON.stringify(country),
       ip: JSON.stringify(ip),
+      redirecturl: mode === "blacklist" ? redirecturl : null,
     },
     create: {
       shop: session.shop,
-      countries: JSON.stringify(countries),
+      mode,
+      country: JSON.stringify(country),
       ip: JSON.stringify(ip),
+      redirecturl: mode === "blacklist" ? redirecturl : null,
     },
   });
 
   return null;
-}
-
-type Mode = "blocked" | "allowed";
+};
 
 const COUNTRY = [
   { value: "AF", label: "Afghanistan" },
@@ -322,7 +265,7 @@ export default function Country_ip_blocker(): JSX.Element {
     const target = event.target as HTMLElement & { values?: string[] };
 
     if (target.values && target.values.length > 0) {
-      setMode(target.values[0] as Mode);
+      setMode(target.values[0] as configrationMode);
     }
   };
   const appBridge = useAppBridge();
@@ -379,14 +322,14 @@ export default function Country_ip_blocker(): JSX.Element {
     setIp((prev) => prev.filter((c) => c !== ip));
   };
   // mode
-  const [mode, setMode] = useState<Mode>("blocked");
-  const [country, setCountry] = useState("blocked");
+  const [mode, setMode] = useState<configrationMode>("blacklist");
+  const [country, setCountry] = useState<configrationMode>("blacklist");
   //country
   const setCountryHandler = (event: Event) => {
     const target = event.target as HTMLElement & { values?: string[] };
 
     if (target.values && target.values.length > 0) {
-      setCountry(target.values[0] as Mode);
+      setCountry(target.values[0] as configrationMode);
     }
   };
   //redirected
@@ -405,7 +348,7 @@ export default function Country_ip_blocker(): JSX.Element {
 
       {/* rest of your UI */}
       <s-page heading="Country Blocker">
-        {country == "allowed" && (
+        {country === "whitelist" && (
           <s-section padding="base">
             <s-grid gridTemplateColumns="repeat(2, 1fr)" gap="small">
               <s-grid-item gridColumn="span 2">
@@ -458,7 +401,7 @@ export default function Country_ip_blocker(): JSX.Element {
             </s-grid>
           </s-section>
         )}
-        {country == "blocked" && (
+        {country === "blacklist" && (
           <s-section padding="base">
             <s-grid gridTemplateColumns="repeat(2, 1fr)" gap="small">
               <s-grid-item gridColumn="span 2">
@@ -588,8 +531,8 @@ export default function Country_ip_blocker(): JSX.Element {
             </s-text>
             <s-choice-list values={[country]} onChange={setCountryHandler}>
               <s-choice
-                value="blocked"
-                selected={country === "blocked" ? true : false}
+                value="blacklist"
+                selected={country === "blacklist" ? true : false}
               >
                 <s-text slot="details">
                   Customers in the blacklist countries will not be able to visit
@@ -598,8 +541,8 @@ export default function Country_ip_blocker(): JSX.Element {
                 Blacklist
               </s-choice>
               <s-choice
-                value="allowed"
-                selected={country === "allowed" ? true : false}
+                value="whitelist"
+                selected={country === "whitelist" ? true : false}
               >
                 <s-text slot="details">
                   Only customers in the whitelist countries will be able to
@@ -610,7 +553,7 @@ export default function Country_ip_blocker(): JSX.Element {
             </s-choice-list>
           </s-section>
         </s-box>
-        {country == "allowed" && (
+        {country == "whitelist" && (
           <s-section padding="base">
             <s-grid gridTemplateColumns="1fr auto" alignItems="end">
               <s-grid-item gridColumn="span 2">
@@ -670,7 +613,7 @@ export default function Country_ip_blocker(): JSX.Element {
             </s-grid>
           </s-section>
         )}
-        {country == "blocked" && (
+        {country == "blacklist" && (
           <s-section padding="base">
             <s-grid gridTemplateColumns="1fr auto" alignItems="end">
               <s-grid-item gridColumn="span 2">
