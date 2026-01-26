@@ -66,11 +66,11 @@ export const BASE_TEMPLATE = `<!doctype html>
 
   <body>
     <section id="live-previwe" class="live-previwe">
-      <div class="Preview-page">
+      <div class="Preview-page" style="background-color: {{backgroundColor}}; color: {{textColor}};">
         <div class="logo"></div>
-        <h1 class="title">{{title}}</h1>
-        <p class="desc">{{desc}}</p>
-        <button class="btn">{{btn}}</button>
+        <h1 class="title" style="font-size: {{fontSize}}">{{title}}</h1>
+        <p class="desc" style="font-size: {{fontSize}}">{{desc}}</p>
+        <button class="btn" style="background-color: {{buttonColor}}; color: {{buttonTextColor}}">{{btn}}</button>
       </div>
     </section>
   </body>

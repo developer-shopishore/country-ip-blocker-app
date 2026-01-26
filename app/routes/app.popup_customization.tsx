@@ -1,8 +1,49 @@
-import { Form } from "react-router";
+import { Form, useLoaderData } from "react-router";
 import { BASE_TEMPLATE } from "../preview/popup";
 import { useState, useEffect } from "react";
-
+import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
+import { authenticate } from "../shopify.server";
+// loader function to get template styles
+export const loader = async ({ request }: LoaderFunctionArgs) => {
+  const { session } = await authenticate.admin(request);
+  const templateStyles = [
+    { value: "Minimal", label: "Minimal" },
+    { value: "Modern", label: "Modern" },
+    { value: "Bold", label: "Bold" },
+    { value: "Custom", label: "Custom" },
+  ];
+  return { templateStyles };
+};
+// action function to save template styles
+export const action = async ({ request }: ActionFunctionArgs) => {
+  const { session } = await authenticate.admin(request);
+  const data = await request.formData();
+  const templateStyle = data.get("templateStyle");
+  const fontSize = data.get("fontSize");
+  const title = data.get("title");
+  const desc = data.get("desc");
+  const btn = data.get("btn");
+  const backgroundColor = data.get("backgroundColor");
+  const textColor = data.get("textColor");
+  const buttonColor = data.get("buttonColor");
+  const buttonTextColor = data.get("buttonTextColor");
+  const style = data.get("style");
+  return {
+    templateStyle,
+    fontSize,
+    title,
+    desc,
+    btn,
+    backgroundColor,
+    textColor,
+    buttonColor,
+    buttonTextColor,
+    style,
+  };
+};
+//component
 export default function Popup_customization() {
+  const { templateStyles } = useLoaderData();
   const [popUpData, setPopUpData] = useState({
     templateStyle: "Minimal",
     fontSize: "Large",
@@ -40,24 +81,42 @@ export default function Popup_customization() {
   useEffect(() => {
     let updatedPreview = BASE_TEMPLATE.replace("{{title}}", popUpData.title)
       .replace("{{desc}}", popUpData.desc)
-      .replace("{{btn}}", popUpData.btn);
+      .replace("{{btn}}", popUpData.btn)
+      .replace("{{backgroundColor}}", popUpData.style.box.backgroundColor)
+      .replace("{{textColor}}", popUpData.style.box.textColor)
+      .replace("{{buttonColor}}", popUpData.style.button.backgroundColor)
+      .replace("{{buttonTextColor}}", popUpData.style.button.textColor)
+      .replace("{{fontSize}}", popUpData.style.title.fontSize)
+      .replace("{{fontSize}}", popUpData.style.description.fontSize)
+      .replace("{{fontSize}}", popUpData.style.button.fontSize);
 
     setPreview(updatedPreview);
-  }, [popUpData.title, popUpData.desc, popUpData.btn]);
+  }, [
+    popUpData.title,
+    popUpData.desc,
+    popUpData.btn,
+    popUpData.style.box.backgroundColor,
+    popUpData.style.box.textColor,
+    popUpData.style.button.backgroundColor,
+    popUpData.style.button.textColor,
+    popUpData.style.title.fontSize,
+    popUpData.style.description.fontSize,
+    popUpData.style.button.fontSize,
+  ]);
 
   return (
     <Form method="post" data-save-bar>
       <s-page heading="Popup Customization">
         <s-section>
+          <s-heading>
+            <s-stack direction="inline" gap="small">
+              <s-icon type="paint-brush-flat" />
+              Popup Customization
+            </s-stack>
+          </s-heading>
           <s-grid gridTemplateColumns="1fr 1fr" gap="small">
             <s-grid-item gridColumn="span 1">
               <s-stack gap="small">
-                <s-heading>
-                  <s-stack direction="inline" gap="small">
-                    <s-icon type="paint-brush-flat" />
-                    Popup Customization
-                  </s-stack>
-                </s-heading>
                 <s-select
                   label="Template Style"
                   value={popUpData.templateStyle}
