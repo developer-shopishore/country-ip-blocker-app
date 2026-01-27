@@ -221,10 +221,13 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     where: { shop: session.shop },
   });
 
+  const ip =
+    config?.mode === "blacklist" ? config?.blacklistIp : config?.whitelistIp;
+
   return {
     mode: config?.mode ?? "blacklist",
     countries: config?.country ? JSON.parse(config.country) : [],
-    ip: config?.ip ? JSON.parse(config.ip) : [],
+    ip: ip ? JSON.parse(ip) : [],
     redirectUrl: config?.redirecturl ?? null,
   };
 };
@@ -240,17 +243,25 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
   await prisma.configration.upsert({
     where: { shop: session.shop },
+
     update: {
       mode,
       country: JSON.stringify(country),
-      ip: JSON.stringify(ip),
+
+      blacklistIp: mode === "blacklist" ? JSON.stringify(ip) : null,
+      whitelistIp: mode === "whitelist" ? JSON.stringify(ip) : null,
+
       redirecturl: mode === "blacklist" ? redirecturl : null,
     },
+
     create: {
       shop: session.shop,
       mode,
       country: JSON.stringify(country),
-      ip: JSON.stringify(ip),
+
+      blacklistIp: mode === "blacklist" ? JSON.stringify(ip) : null,
+      whitelistIp: mode === "whitelist" ? JSON.stringify(ip) : null,
+
       redirecturl: mode === "blacklist" ? redirecturl : null,
     },
   });
@@ -439,7 +450,7 @@ export default function Country_ip_blocker(): JSX.Element {
     setRedirectUrl(savedRedirectUrl);
     setRedirected(Boolean(savedRedirectUrl));
     setUrlInput(savedRedirectUrl ?? "");
-  }, []);
+  }, [savedMode, savedCountries, savedIp, savedRedirectUrl]);
 
   return (
     <Form method="post" data-save-bar>

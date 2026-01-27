@@ -42,7 +42,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     style,
   };
 };
-//component
+// COMPONENT //
 export default function Popup_customization() {
   // UPLOAD LOGO //
   const [logoFile, setLogoFile] = useState<File | null>(null);
