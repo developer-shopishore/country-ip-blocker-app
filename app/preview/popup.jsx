@@ -18,60 +18,54 @@ export const BASE_TEMPLATE = `<!doctype html>
     }
 
     /* reset css end */
-    section#live-previwe {
-      display: flex;
-      width: fit-content;
-      margin: auto;
-      flex-direction: column;
-      gap: 10px;
-      background-color: aliceblue;
-      padding: 50px 30px;
-      border-radius: 10px;
-    }
-
-  
-
-    .Preview-page {
-      display: flex;
-      max-width: 100%;
-      width: 100%;
-      flex-direction: column;
-      gap: 10px;
-      align-items: center;
-    }
+.Preview-page {
+    display: flex;
+    width: fit-content;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    background-color: aliceblue;
+    padding: 50px 30px;
+    border-radius: 20px;
+}
 
     h1.title {
-      font-size: 35px;
-      color: #1a1a1a;
+      font-size: {{fontSize}};
+      color:{{textColor}};
+          word-break: break-word;
+
     }
 
-    p.desc {
-      font-size: 20px;
-      color: #1a1a1a;
-      text-align: center;
-    }
+p.desc {
+    font-size: {{fontSize}};
+    color: {{textColor}};
+    text-align: center;
+    display: flex;
+    word-break: break-word;
+}
 
-    button.btn {
-      display: flex;
-      width: fit-content;
-      padding: 20px 100px;
-      background-color: #10b981;
-      border: none;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-    }
+button.btn {
+    display: flex;
+    width: fit-content;
+    padding: 10px 20px;
+    background-color: {{buttonColor}};
+    border: 2px solid #000;
+    border-radius: 10px;
+    font-size: {{fontSize}};
+    font-weight: 700;
+    color: {{buttonTextColor}};
+    justify-content: center;
+}
   </style>
 
   <body>
-    <section id="live-previwe" class="live-previwe">
-      <div class="Preview-page" style="background-color: {{backgroundColor}}; color: {{textColor}};">
-        <div class="logo"></div>
-        <h1 class="title" style="font-size: {{fontSize}}">{{title}}</h1>
-        <p class="desc" style="font-size: {{fontSize}}">{{desc}}</p>
-        <button class="btn" style="background-color: {{buttonColor}}; color: {{buttonTextColor}}">{{btn}}</button>
+      <div class="Preview-page {{templateStyle}}" style="background-color: {{backgroundColor}};">
+        <div class="logo">
+        <img src="{{logoUrl}}" alt="Logo" style="max-width:100%;"/>
+</div>
+        <h1 class="title">{{title}}</h1>
+        <p class="desc">{{desc}}</p>
+        <button class="btn">{{btn}}</button>
       </div>
-    </section>
   </body>
 </html>`;

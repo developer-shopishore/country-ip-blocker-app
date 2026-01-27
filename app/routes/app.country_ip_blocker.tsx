@@ -1,12 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Form, useActionData, useLoaderData } from "react-router";
 import prisma from "app/db.server";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { useAppBridge } from "@shopify/app-bridge-react";
-import { PrismaClient } from "@prisma/client";
 import { authenticate } from "app/shopify.server";
 import type { configrationMode } from "@prisma/client";
-import { useEffect } from "react";
 
 const COUNTRY = [
   { value: "AF", label: "Afghanistan" },

@@ -39,7 +39,8 @@ model configration {
   shop        String           @unique
   mode        configrationMode
   country     String?
-  ip          String?
+  blacklistIp String?
+  whitelistIp String?
   redirecturl String?
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
@@ -48,4 +49,20 @@ model configration {
 enum configrationMode {
   blacklist
   whitelist
+}
+
+model PopupCustomization {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  shop            String   @unique
+  templateStyle   String
+  title           String
+  description     String
+  buttonLabel     String
+  fontSize        Int
+  backgroundColor String
+  textColor       String
+  buttonColor     String
+  buttonTextColor String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
