@@ -3,45 +3,91 @@ import { BASE_TEMPLATE } from "../preview/popup";
 import { useState, useEffect, useRef } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { authenticate } from "../shopify.server";
+import prisma from "app/db.server";
 
-// loader function to get template styles
+// loader function
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { session } = await authenticate.admin(request);
-  const templateStyles = [
-    { value: "1", label: "Minimal" },
-    { value: "2", label: "Modern" },
-    { value: "3", label: "Bold" },
-    { value: "4", label: "Custom" },
-  ];
-  return { templateStyles };
+  const shop = session.shop;
+
+  const popup = await prisma.popupCustomization.findUnique({
+    where: { shop },
+    include: {
+      styles: true,
+    },
+  });
+
+  return { popup };
 };
-// action function to save template styles
+
+// action function
 export const action = async ({ request }: ActionFunctionArgs) => {
   const { session } = await authenticate.admin(request);
-  const data = await request.formData();
-  const templateStyle = data.get("templateStyle");
-  const fontSize = data.get("fontSize");
-  const title = data.get("title");
-  const desc = data.get("desc");
-  const btn = data.get("btn");
-  const backgroundColor = data.get("backgroundColor");
-  const textColor = data.get("textColor");
-  const buttonColor = data.get("buttonColor");
-  const buttonTextColor = data.get("buttonTextColor");
-  const style = data.get("style");
-  return {
-    templateStyle,
-    fontSize,
-    title,
-    desc,
-    btn,
-    backgroundColor,
-    textColor,
-    buttonColor,
-    buttonTextColor,
-    style,
-  };
+  const formData = await request.formData();
+  const shop = session.shop;
+
+  const popup = await prisma.popupCustomization.upsert({
+    where: { shop },
+    update: {
+      templateStyle: formData.get("templateStyle") as string,
+      title: formData.get("title") as string,
+      description: formData.get("desc") as string,
+      buttonLabel: formData.get("btn") as string,
+    },
+    create: {
+      shop,
+      templateStyle: formData.get("templateStyle") as string,
+      title: formData.get("title") as string,
+      description: formData.get("desc") as string,
+      buttonLabel: formData.get("btn") as string,
+    },
+  });
+
+  const styles = [
+    {
+      section: "TITLE",
+      fontSize: Number(formData.get("titleFontSize")),
+      backgroundColor: formData.get("titleBg") as string,
+      textColor: formData.get("titleColor") as string,
+    },
+    {
+      section: "DESCRIPTION",
+      fontSize: Number(formData.get("descFontSize")),
+      backgroundColor: formData.get("descBg") as string,
+      textColor: formData.get("descColor") as string,
+    },
+    {
+      section: "BUTTON",
+      fontSize: Number(formData.get("btnFontSize")),
+      backgroundColor: formData.get("btnBg") as string,
+      textColor: formData.get("btnColor") as string,
+    },
+    {
+      section: "BOX",
+      backgroundColor: formData.get("boxBg") as string,
+      textColor: formData.get("boxColor") as string,
+    },
+  ];
+
+  for (const style of styles) {
+    await prisma.popupStyle.upsert({
+      where: {
+        popupId_section: {
+          popupId: popup.id,
+          section: style.section as any,
+        },
+      },
+      update: style,
+      create: {
+        popupId: popup.id,
+        ...style,
+      },
+    });
+  }
+
+  return { success: true };
 };
+
 // COMPONENT //
 export default function Popup_customization() {
   // UPLOAD LOGO //
@@ -194,6 +240,36 @@ export default function Popup_customization() {
           const url = URL.createObjectURL(file);
           setLogoPreview(url);
         }}
+      />
+      <input
+        type="hidden"
+        name="templateStyle"
+        value={savedData.templateStyle}
+      />
+      <input type="hidden" name="title" value={savedData.title} />
+      <input type="hidden" name="desc" value={savedData.desc} />
+      <input type="hidden" name="btn" value={savedData.btn} />
+
+      <input
+        type="hidden"
+        name="boxBg"
+        value={savedData.style.box.backgroundColor}
+      />
+      <input
+        type="hidden"
+        name="boxColor"
+        value={savedData.style.box.textColor}
+      />
+
+      <input
+        type="hidden"
+        name="btnBg"
+        value={savedData.style.button.backgroundColor}
+      />
+      <input
+        type="hidden"
+        name="btnColor"
+        value={savedData.style.button.textColor}
       />
 
       <s-page heading="Popup Customization">
