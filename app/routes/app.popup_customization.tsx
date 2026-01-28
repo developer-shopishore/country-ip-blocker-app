@@ -4,6 +4,11 @@ import { useState, useEffect, useRef } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { authenticate } from "../shopify.server";
 import prisma from "app/db.server";
+import {
+  TypographyComponent,
+  TypographySettings,
+  typographyToCSSForSelector,
+} from "../components/Typography";
 
 // loader function
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -90,6 +95,24 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
 // COMPONENT //
 export default function Popup_customization() {
+  //  DRAG AND DROP FILE FUNCTION //
+  const handleImageUpload = (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      alert("Please upload an image file");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image must be smaller than 5MB");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setLogoPreview(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
   // UPLOAD LOGO //
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string>("");
@@ -163,36 +186,6 @@ export default function Popup_customization() {
       },
     },
   });
-  // reset all data in form //
-  const initialData = {
-    templateStyle: "1",
-    fontSize: "1",
-    title: "Access Redirect",
-    desc: "We Apologize,but access to this store is not available in your region.",
-    btn: "Go Back",
-    backgroundColor: "#000000",
-    textColor: "#FFFFFF",
-    buttonColor: "#000000",
-    buttonTextColor: "#FFFFFF",
-    style: {
-      title: {
-        fontSize: "Large",
-        backgroundColor: "#000000",
-        textColor: "#FFFFFF",
-      },
-      desc: {
-        fontSize: "Large",
-        backgroundColor: "#000000",
-        textColor: "#FFFFFF",
-      },
-      button: {
-        fontSize: "Large",
-        backgroundColor: "#731212",
-        textColor: "#FFFFFF",
-      },
-      box: { backgroundColor: "#000000", textColor: "#FFFFFF" },
-    },
-  };
 
   //use state //
   const [preview, setPreview] = useState(BASE_TEMPLATE);
@@ -207,8 +200,30 @@ export default function Popup_customization() {
     3: "Bold",
     4: "Custom",
   };
+  const [popupData, setPopupData] = useState({
+    typography: {
+      title: {} as TypographySettings,
+      description: {} as TypographySettings,
+      button: {} as TypographySettings,
+    },
+  });
   // use effect //
   useEffect(() => {
+    const titleCSS = typographyToCSSForSelector(
+      ".popup-title",
+      popupData.typography.title,
+    );
+
+    const descriptionCSS = typographyToCSSForSelector(
+      ".popup-description",
+      popupData.typography.description,
+    );
+
+    const buttonCSS = typographyToCSSForSelector(
+      ".popup-button",
+      popupData.typography.button,
+    );
+
     let updatedPreview = BASE_TEMPLATE.replaceAll("{{title}}", savedData.title)
       .replaceAll("{{desc}}", savedData.desc)
       .replaceAll("{{btn}}", savedData.btn)
@@ -221,8 +236,17 @@ export default function Popup_customization() {
         templateStyleMap[savedData.templateStyle] || "Minimal",
       )
       .replaceAll("{{fontSize}}", fontSizeMap[savedData.fontSize] || "16px")
+
       // live preview upload logo
-      .replaceAll("{{logoUrl}}", logoPreview || "");
+      .replaceAll("{{logoUrl}}", logoPreview || "")
+      .replaceAll(
+        "{{typographyStyles}}",
+        `<style>
+    ${titleCSS}
+    ${descriptionCSS}
+    ${buttonCSS}
+  </style>`,
+      );
 
     setPreview(updatedPreview);
   }, [savedData, logoPreview]);
@@ -306,6 +330,20 @@ export default function Popup_customization() {
                     setsavedData({ ...savedData, title: e.currentTarget.value })
                   }
                 />
+                <TypographyComponent
+                  controlBoxConfig={{
+                    controlBoxTitle: "Title Typography Settings",
+                  }}
+                  onChange={(settings) => {
+                    setPopupData((prev) => ({
+                      ...prev,
+                      typography: {
+                        ...prev.typography,
+                        title: settings, //  IMPORTANT
+                      },
+                    }));
+                  }}
+                />
                 <s-text-area
                   label="Description"
                   placeholder="We Apologize,but access to this store is not available in your region."
@@ -318,6 +356,20 @@ export default function Popup_customization() {
                     })
                   }
                 />
+                <TypographyComponent
+                  controlBoxConfig={{
+                    controlBoxTitle: "Description Typography Settings",
+                  }}
+                  onChange={(settings) => {
+                    setPopupData((prev) => ({
+                      ...prev,
+                      typography: {
+                        ...prev.typography,
+                        description: settings, //  FIXED
+                      },
+                    }));
+                  }}
+                />
                 <s-text-field
                   label="Button Label"
                   placeholder="Go Back"
@@ -328,6 +380,20 @@ export default function Popup_customization() {
                       btn: e.currentTarget.value,
                     })
                   }
+                />
+                <TypographyComponent
+                  controlBoxConfig={{
+                    controlBoxTitle: "Button Typography Settings",
+                  }}
+                  onChange={(settings) => {
+                    setPopupData((prev) => ({
+                      ...prev,
+                      typography: {
+                        ...prev.typography,
+                        button: settings, //  FIXED
+                      },
+                    }));
+                  }}
                 />
                 <s-select
                   label="Font Size"
@@ -343,6 +409,7 @@ export default function Popup_customization() {
                   <s-option value="2">Medium</s-option>
                   <s-option value="3">Small</s-option>
                 </s-select>
+
                 <s-grid gridTemplateColumns="repeat(2, 1fr)" gap="small">
                   <s-color-field
                     label="Background Color"
@@ -416,32 +483,54 @@ export default function Popup_customization() {
                   />
                 </s-grid>
                 <s-box
-                  padding="base"
-                  background="subdued"
+                  padding="large"
+                  background="transparent"
                   border="base"
                   borderRadius="base"
-                >
-                  <label style={{ display: "block", cursor: "pointer" }}>
-                    Upload logo image
-                    <input
-                      ref={fileInputRef} // <- attach ref here
-                      type="file"
-                      accept="image/*"
-                      style={{ display: "none" }}
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (!file) return;
+                  borderStyle="dashed"
+                  borderColor="strong"
+                  onClick={() => fileInputRef.current?.click()}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
 
-                        setLogoFile(file);
-                        setLogoPreview(URL.createObjectURL(file));
-                      }}
-                    />
-                  </label>
-                  {logoPreview && (
+                    const file = e.dataTransfer.files?.[0];
+                    if (!file) return;
+
+                    handleImageUpload(file);
+                  }}
+                >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      handleImageUpload(file);
+                    }}
+                  />
+
+                  {!logoPreview ? (
+                    <s-stack alignItems="center">
+                      <s-icon type="upload" />
+                      <s-text>Drag and Drop</s-text>
+                      <s-text>NOTE: Max. image size: 5MB</s-text>
+                    </s-stack>
+                  ) : (
                     <img
                       src={logoPreview}
-                      alt="Logo preview"
-                      style={{ marginTop: 12, maxWidth: 120 }}
+                      alt="Logo Preview"
+                      style={{
+                        maxWidth: "100%",
+                        maxHeight: "160px",
+                        objectFit: "contain",
+                      }}
                     />
                   )}
                 </s-box>
@@ -449,9 +538,10 @@ export default function Popup_customization() {
                 <s-button
                   icon="reset"
                   onClick={() => {
-                    setsavedData(initialData); // reset form state
-                    setLogoFile(null); // reset logo file
-                    setLogoPreview(""); // reset logo preview
+                    setsavedData({
+                      ...savedData,
+                    });
+                    setLogoPreview(null);
                   }}
                 >
                   Reset

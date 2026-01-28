@@ -4,8 +4,10 @@ export const BASE_TEMPLATE = `<!doctype html>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Live Preview</title>
+
+   
   </head>
-  <style>
+   <style>
     /* reset css start */
     h1,
     h2,
@@ -29,14 +31,14 @@ export const BASE_TEMPLATE = `<!doctype html>
     border-radius: 20px;
 }
 
-    h1.title {
+    h1.popup-title {
       font-size: {{fontSize}};
       color:{{textColor}};
           word-break: break-word;
 
     }
 
-p.desc {
+p.popup-description {
     font-size: {{fontSize}};
     color: {{textColor}};
     text-align: center;
@@ -44,7 +46,7 @@ p.desc {
     word-break: break-word;
 }
 
-button.btn {
+button.popup-button {
     display: flex;
     width: fit-content;
     padding: 10px 20px;
@@ -59,13 +61,16 @@ button.btn {
   </style>
 
   <body>
-      <div class="Preview-page {{templateStyle}}" style="background-color: {{backgroundColor}};">
+      <div class="Preview-page {{templateStyle}} " style="background-color: {{backgroundColor}};">
         <div class="logo">
-        <img src="{{logoUrl}}" alt="Logo" style="max-width:100%;"/>
+        <img src="{{logoUrl}}" alt="Logo" style="max-width:100px; height:70px;"/>
 </div>
-        <h1 class="title">{{title}}</h1>
-        <p class="desc">{{desc}}</p>
-        <button class="btn">{{btn}}</button>
+        <h1 class="popup-title">{{title}}</h1>
+        <p class="popup-description">{{desc}}</p>
+        <button class="popup-button">{{btn}}</button>
+
+          {{typographyStyles}}
+
       </div>
   </body>
 </html>`;
