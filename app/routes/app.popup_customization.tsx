@@ -336,7 +336,7 @@ export default function Popup_customization() {
                 <s-text-field
                   label="Title"
                   placeholder="Access Redirect"
-                  maxLength={20}
+                  maxLength={30}
                   value={savedData.title}
                   onInput={(e) =>
                     setsavedData({ ...savedData, title: e.currentTarget.value })
@@ -360,7 +360,7 @@ export default function Popup_customization() {
                   label="Description"
                   placeholder="We Apologize,but access to this store is not available in your region."
                   rows={3}
-                  maxLength={100}
+                  maxLength={150}
                   value={savedData.desc}
                   onInput={(e) =>
                     setsavedData({

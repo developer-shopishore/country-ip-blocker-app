@@ -21,6 +21,7 @@ export default function App() {
         <s-link href="/app">Home</s-link>
         <s-link href="/app/country_ip_blocker">Country IP Blocker</s-link>
         <s-link href="/app/popup_customization">Popup Customization</s-link>
+        <s-link href="/app/dashboard">Dashboard</s-link>
       </s-app-nav>
       <Outlet />
     </AppProvider>
