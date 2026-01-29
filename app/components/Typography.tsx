@@ -12,7 +12,6 @@ const defaultAllowedControls = {
   textAlign: true,
   textDecoration: true,
   textColor: true,
-  textHoverColor: true,
   textTransition: true,
 };
 type AllowedControlsType = typeof defaultAllowedControls;
@@ -29,7 +28,6 @@ const defaultTypographySettings: TypographySettings = {
   textAlign: "left",
   textDecoration: "none",
   textColor: "#000000",
-  textHoverColor: "#666666",
   textTransition: { duration: "300", type: "ease-in-out" },
 };
 
@@ -63,7 +61,6 @@ export interface TypographySettings {
     | "overline"
     | "underline overline";
   textColor?: string;
-  textHoverColor?: string;
   textTransition?: { duration: string; type: string };
 }
 
@@ -108,7 +105,6 @@ export function TypographyComponent({
       ...defaultTypographyConfiguration.wordSpacing,
     },
     textColor: defaultTypographySettings.textColor,
-    textHoverColor: defaultTypographySettings.textHoverColor,
     textTransition: {
       ...defaultTypographySettings.textTransition,
       ...defaultTypographyConfiguration.textTransition,
@@ -566,79 +562,20 @@ export function TypographyComponent({
           </s-stack>
         )}
 
-        <s-grid
-          gridTemplateColumns="repeat(2, 1fr)"
-          gap="small"
-          justifyContent="center"
-          padding="small none none none"
-          border="base"
-          borderWidth="base none none none"
-        >
-          <s-grid-item gridColumn="span 1">
-            {/* Text Color */}
-            {controls.textColor && (
-              <s-color-field
-                label="Text Color"
-                name="fontColor"
-                placeholder="Select a color"
-                value={settings.textColor}
-                onChange={(e: any) =>
-                  updateField(
-                    "textColor",
-                    e.target?.value ?? settings.textColor,
-                  )
-                }
-              />
-            )}
-          </s-grid-item>
-          <s-grid-item gridColumn="span 1">
-            {/* Text Hover Color */}
-            {controls.textHoverColor && (
-              <s-color-field
-                label="Text Hover Color"
-                name="fontColor"
-                placeholder="Select a color"
-                value={settings.textHoverColor}
-                onChange={(e: any) =>
-                  updateField(
-                    "textHoverColor",
-                    e.target?.value ?? settings.textHoverColor,
-                  )
-                }
-              />
-            )}
-          </s-grid-item>
-        </s-grid>
-
-        {/* Transition Group */}
-        {controls.textTransition && (
-          <s-grid gridTemplateColumns="repeat(12, 1fr)" gap="small">
-            <s-grid-item gridColumn="span 6">
-              <s-number-field
-                label="Transition Duration"
-                value={settings.textTransition.duration}
-                onInput={(e: any) =>
-                  updateNested("textTransition", "duration", e.target.value)
-                }
-              />
-            </s-grid-item>
-            <s-grid-item gridColumn="span 6">
-              <s-select
-                label="Unit"
-                value={settings.textTransition.type}
-                onInput={(e: any) =>
-                  updateNested("textTransition", "type", e.target.value)
-                }
-              >
-                {transitionTypeOptions.map((opt) => (
-                  <s-option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </s-option>
-                ))}
-              </s-select>
-            </s-grid-item>
-          </s-grid>
-        )}
+        <s-grid-item gridColumn="span 1">
+          {/* Text Color */}
+          {controls.textColor && (
+            <s-color-field
+              label="Text Color"
+              name="fontColor"
+              placeholder="Select a color"
+              value={settings.textColor}
+              onChange={(e: any) =>
+                updateField("textColor", e.target?.value ?? settings.textColor)
+              }
+            />
+          )}
+        </s-grid-item>
       </s-stack>
     </s-stack>
   );
@@ -681,7 +618,6 @@ export function typographyToCSSForSelector(
   let css = `${selector} {`;
   css += typographyToCSS(settings);
   css += "}";
-  if (settings.textHoverColor)
-    css += `${selector}:hover { color: ${settings.textHoverColor}; }`;
+
   return css.trim();
 }

@@ -8,6 +8,7 @@ import {
   TypographyComponent,
   TypographySettings,
   typographyToCSSForSelector,
+  typographyToCSS,
 } from "../components/Typography";
 
 // loader function
@@ -17,9 +18,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
   const popup = await prisma.popupCustomization.findUnique({
     where: { shop },
-    include: {
-      styles: true,
-    },
+    include: { styles: true },
   });
 
   return { popup };
@@ -30,6 +29,17 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   const { session } = await authenticate.admin(request);
   const formData = await request.formData();
   const shop = session.shop;
+  const titleTypography = JSON.parse(
+    (formData.get("typography.title") as string) || "{}",
+  );
+
+  const descriptionTypography = JSON.parse(
+    (formData.get("typography.description") as string) || "{}",
+  );
+
+  const buttonTypography = JSON.parse(
+    (formData.get("typography.button") as string) || "{}",
+  );
 
   const popup = await prisma.popupCustomization.upsert({
     where: { shop },
@@ -47,31 +57,14 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       buttonLabel: formData.get("btn") as string,
     },
   });
+  const safeTypography = (value: any) =>
+    value && Object.keys(value).length > 0 ? value : null;
 
   const styles = [
-    {
-      section: "TITLE",
-      fontSize: Number(formData.get("titleFontSize")),
-      backgroundColor: formData.get("titleBg") as string,
-      textColor: formData.get("titleColor") as string,
-    },
-    {
-      section: "DESCRIPTION",
-      fontSize: Number(formData.get("descFontSize")),
-      backgroundColor: formData.get("descBg") as string,
-      textColor: formData.get("descColor") as string,
-    },
-    {
-      section: "BUTTON",
-      fontSize: Number(formData.get("btnFontSize")),
-      backgroundColor: formData.get("btnBg") as string,
-      textColor: formData.get("btnColor") as string,
-    },
-    {
-      section: "BOX",
-      backgroundColor: formData.get("boxBg") as string,
-      textColor: formData.get("boxColor") as string,
-    },
+    { section: "TITLE", typography: titleTypography },
+    { section: "DESCRIPTION", typography: descriptionTypography },
+    { section: "BUTTON", typography: buttonTypography },
+    { section: "BOX", backgroundColor: formData.get("boxBg") as string },
   ];
 
   for (const style of styles) {
@@ -82,10 +75,21 @@ export const action = async ({ request }: ActionFunctionArgs) => {
           section: style.section as any,
         },
       },
-      update: style,
+      update: {
+        typography:
+          style.typography && Object.keys(style.typography).length
+            ? style.typography
+            : undefined,
+        backgroundColor: style.backgroundColor ?? undefined,
+      },
       create: {
         popupId: popup.id,
-        ...style,
+        section: style.section as any,
+        typography:
+          style.typography && Object.keys(style.typography).length
+            ? style.typography
+            : null,
+        backgroundColor: style.backgroundColor ?? null,
       },
     });
   }
@@ -154,34 +158,30 @@ export default function Popup_customization() {
   const { templateStyles } = useLoaderData();
   // savedata to live preview //
   const [savedData, setsavedData] = useState({
+    typography: {
+      title: {} as TypographySettings,
+      description: {} as TypographySettings,
+      button: {} as TypographySettings,
+    },
     templateStyle: "1",
-    fontSize: "1",
     title: "Access Redirect",
     desc: "We Apologize,but access to this store is not available in your region.",
     btn: "Go Back",
-    backgroundColor: "#000000",
-    textColor: "#FFFFFF",
-    buttonColor: "#000000",
-    buttonTextColor: "#FFFFFF",
-
     style: {
       title: {
-        fontSize: "Large",
         backgroundColor: "#000000",
         textColor: "#FFFFFF",
       },
       desc: {
-        fontSize: "Large",
         backgroundColor: "#000000",
         textColor: "#FFFFFF",
       },
       button: {
-        fontSize: "Large",
         backgroundColor: "#731212",
         textColor: "#FFFFFF",
       },
       box: {
-        backgroundColor: "#000000",
+        backgroundColor: "#dd9595ff",
         textColor: "#FFFFFF",
       },
     },
@@ -189,53 +189,46 @@ export default function Popup_customization() {
 
   //use state //
   const [preview, setPreview] = useState(BASE_TEMPLATE);
-  const fontSizeMap: Record<string, string> = {
-    1: "24px",
-    2: "18px",
-    3: "14px",
+  const settings: TypographySettings = {
+    fontSize: { value: "16", unit: "px" },
+    fontWeight: "600",
+    textColor: "#333333",
   };
+  const previewStyles = settings ? typographyToCSS(settings) : "";
   const templateStyleMap: Record<string, string> = {
-    1: "Minimal",
-    2: "Modern",
-    3: "Bold",
-    4: "Custom",
+    Minimal: "Minimal",
+    Modern: "Modern",
+    Bold: "Bold",
+    Custom: "Custom",
   };
-  const [popupData, setPopupData] = useState({
-    typography: {
-      title: {} as TypographySettings,
-      description: {} as TypographySettings,
-      button: {} as TypographySettings,
-    },
-  });
+
   // use effect //
   useEffect(() => {
     const titleCSS = typographyToCSSForSelector(
       ".popup-title",
-      popupData.typography.title,
+      savedData.typography.title,
     );
-
+    console.log(titleCSS);
     const descriptionCSS = typographyToCSSForSelector(
       ".popup-description",
-      popupData.typography.description,
+      savedData.typography.description,
     );
 
     const buttonCSS = typographyToCSSForSelector(
       ".popup-button",
-      popupData.typography.button,
+      savedData.typography.button,
     );
 
     let updatedPreview = BASE_TEMPLATE.replaceAll("{{title}}", savedData.title)
       .replaceAll("{{desc}}", savedData.desc)
       .replaceAll("{{btn}}", savedData.btn)
       .replaceAll("{{backgroundColor}}", savedData.style.box.backgroundColor)
-      .replaceAll("{{textColor}}", savedData.style.box.textColor)
       .replaceAll("{{buttonColor}}", savedData.style.button.backgroundColor)
       .replaceAll("{{buttonTextColor}}", savedData.style.button.textColor)
       .replaceAll(
         "{{templateStyle}}",
         templateStyleMap[savedData.templateStyle] || "Minimal",
       )
-      .replaceAll("{{fontSize}}", fontSizeMap[savedData.fontSize] || "16px")
 
       // live preview upload logo
       .replaceAll("{{logoUrl}}", logoPreview || "")
@@ -297,6 +290,24 @@ export default function Popup_customization() {
       />
 
       <s-page heading="Popup Customization">
+        <input
+          type="hidden"
+          name="typography.title"
+          value={JSON.stringify(savedData.typography.title)}
+        />
+
+        <input
+          type="hidden"
+          name="typography.description"
+          value={JSON.stringify(savedData.typography.description)}
+        />
+
+        <input
+          type="hidden"
+          name="typography.button"
+          value={JSON.stringify(savedData.typography.button)}
+        />
+
         <s-section>
           <s-heading>
             <s-stack direction="inline" gap="small">
@@ -317,14 +328,15 @@ export default function Popup_customization() {
                     })
                   }
                 >
-                  <s-option value="1">Minimal</s-option>
-                  <s-option value="2">Modern</s-option>
-                  <s-option value="3">Bold</s-option>
-                  <s-option value="4">Custom</s-option>
+                  <s-option value="Minimal">Minimal</s-option>
+                  <s-option value="Modern">Modern</s-option>
+                  <s-option value="Bold">Bold</s-option>
+                  <s-option value="Custom">Custom</s-option>
                 </s-select>
                 <s-text-field
                   label="Title"
                   placeholder="Access Redirect"
+                  maxLength={20}
                   value={savedData.title}
                   onInput={(e) =>
                     setsavedData({ ...savedData, title: e.currentTarget.value })
@@ -335,11 +347,11 @@ export default function Popup_customization() {
                     controlBoxTitle: "Title Typography Settings",
                   }}
                   onChange={(settings) => {
-                    setPopupData((prev) => ({
+                    setsavedData((prev) => ({
                       ...prev,
                       typography: {
                         ...prev.typography,
-                        title: settings, //  IMPORTANT
+                        title: settings,
                       },
                     }));
                   }}
@@ -348,6 +360,7 @@ export default function Popup_customization() {
                   label="Description"
                   placeholder="We Apologize,but access to this store is not available in your region."
                   rows={3}
+                  maxLength={100}
                   value={savedData.desc}
                   onInput={(e) =>
                     setsavedData({
@@ -361,7 +374,7 @@ export default function Popup_customization() {
                     controlBoxTitle: "Description Typography Settings",
                   }}
                   onChange={(settings) => {
-                    setPopupData((prev) => ({
+                    setsavedData((prev) => ({
                       ...prev,
                       typography: {
                         ...prev.typography,
@@ -386,7 +399,7 @@ export default function Popup_customization() {
                     controlBoxTitle: "Button Typography Settings",
                   }}
                   onChange={(settings) => {
-                    setPopupData((prev) => ({
+                    setsavedData((prev) => ({
                       ...prev,
                       typography: {
                         ...prev.typography,
@@ -395,57 +408,24 @@ export default function Popup_customization() {
                     }));
                   }}
                 />
-                <s-select
-                  label="Font Size"
-                  value={savedData.fontSize}
+
+                <s-color-field
+                  label="Background Color"
+                  placeholder="#000000"
+                  value={savedData.style.box.backgroundColor}
                   onChange={(e) =>
                     setsavedData({
                       ...savedData,
-                      fontSize: e.currentTarget.value,
+                      style: {
+                        ...savedData.style,
+                        box: {
+                          ...savedData.style.box,
+                          backgroundColor: e.currentTarget.value,
+                        },
+                      },
                     })
                   }
-                >
-                  <s-option value="1">Large</s-option>
-                  <s-option value="2">Medium</s-option>
-                  <s-option value="3">Small</s-option>
-                </s-select>
-
-                <s-grid gridTemplateColumns="repeat(2, 1fr)" gap="small">
-                  <s-color-field
-                    label="Background Color"
-                    placeholder="#000000"
-                    value={savedData.style.box.backgroundColor}
-                    onChange={(e) =>
-                      setsavedData({
-                        ...savedData,
-                        style: {
-                          ...savedData.style,
-                          box: {
-                            ...savedData.style.box,
-                            backgroundColor: e.currentTarget.value,
-                          },
-                        },
-                      })
-                    }
-                  />
-                  <s-color-field
-                    label="Text Color"
-                    placeholder="#FFFFFF"
-                    value={savedData.style.box.textColor}
-                    onChange={(e) =>
-                      setsavedData({
-                        ...savedData,
-                        style: {
-                          ...savedData.style,
-                          box: {
-                            ...savedData.style.box,
-                            textColor: e.currentTarget.value,
-                          },
-                        },
-                      })
-                    }
-                  />
-                </s-grid>
+                />
                 <s-grid gridTemplateColumns="repeat(2, 1fr)" gap="small">
                   <s-color-field
                     label="Button Color"
@@ -482,6 +462,8 @@ export default function Popup_customization() {
                     }
                   />
                 </s-grid>
+                <s-text>Upload Logo</s-text>
+                <s-text>NOTE: Max. image size: 5MB</s-text>
                 <s-box
                   padding="large"
                   background="transparent"
@@ -520,7 +502,6 @@ export default function Popup_customization() {
                     <s-stack alignItems="center">
                       <s-icon type="upload" />
                       <s-text>Drag and Drop</s-text>
-                      <s-text>NOTE: Max. image size: 5MB</s-text>
                     </s-stack>
                   ) : (
                     <img
@@ -534,18 +515,6 @@ export default function Popup_customization() {
                     />
                   )}
                 </s-box>
-
-                <s-button
-                  icon="reset"
-                  onClick={() => {
-                    setsavedData({
-                      ...savedData,
-                    });
-                    setLogoPreview(null);
-                  }}
-                >
-                  Reset
-                </s-button>
               </s-stack>
             </s-grid-item>
             <s-grid-item gridColumn="span 1">

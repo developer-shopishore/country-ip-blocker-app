@@ -33,14 +33,12 @@ export const BASE_TEMPLATE = `<!doctype html>
 
     h1.popup-title {
       font-size: {{fontSize}};
-      color:{{textColor}};
           word-break: break-word;
 
     }
 
 p.popup-description {
     font-size: {{fontSize}};
-    color: {{textColor}};
     text-align: center;
     display: flex;
     word-break: break-word;
@@ -57,6 +55,7 @@ button.popup-button {
     font-weight: 700;
     color: {{buttonTextColor}};
     justify-content: center;
+    cursor: pointer;
 }
   </style>
 

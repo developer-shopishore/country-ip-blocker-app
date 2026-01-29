@@ -68,9 +68,8 @@ model PopupStyle {
   id              String       @id @default(auto()) @map("_id") @db.ObjectId
   popupId         String       @db.ObjectId
   section         StyleSection
-  fontSize        Int?
+  typography      Json? // FULL typography object
   backgroundColor String?
-  textColor       String?
 
   popup PopupCustomization @relation(fields: [popupId], references: [id], onDelete: Cascade)
 
