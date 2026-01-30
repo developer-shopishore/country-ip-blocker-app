@@ -57,9 +57,11 @@ button.popup-button {
     justify-content: center;
     cursor: pointer;
 }
+    
   </style>
 
   <body>
+  <div class="popup-wrapper" {{viewMode}}>
       <div class="Preview-page {{templateStyle}} " style="background-color: {{backgroundColor}};">
         <div class="logo">
         <img src="{{logoUrl}}" alt="Logo" style="max-width:100px; height:70px;"/>
@@ -71,5 +73,6 @@ button.popup-button {
           {{typographyStyles}}
 
       </div>
-  </body>
+      </div>
+      </body>
 </html>`;

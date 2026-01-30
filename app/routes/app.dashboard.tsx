@@ -4,7 +4,6 @@ export default function Dashboard() {
   const [step, setStep] = useState(true);
   const [step1, setStep1] = useState(true);
   const [step2, setStep2] = useState(true);
-  const [step3, setStep3] = useState(true);
   const [closeGuide, setCloseGuide] = useState(true);
   const [appEnabled, setAppEnabled] = useState(false);
   const [securityEnabled, setSecurityEnabled] = useState(false);
@@ -12,7 +11,10 @@ export default function Dashboard() {
   const totalSteps = 2;
 
   // handle review enabled
+
   const handleReviewEnabled = async () => {
+    setSecurityEnabled(true);
+    setStep2(false);
     try {
       const result = await shopify.reviews.request();
       if (!result.success) {
@@ -24,14 +26,26 @@ export default function Dashboard() {
     } catch (error) {
       console.error("Error requesting review:", error);
     }
-    setAppEnabled(true);
   };
+
   return (
     <s-page>
       <s-banner heading="App Disabled" tone="warning" dismissible>
-        Please enable the app by clicking the button below, and then click save
-        in your Theme Editor to activate the Mobile Menu Bar on your store{" "}
-        <s-button>Enable App</s-button>
+        <s-stack direction="block" gap="small-400">
+          <s-paragraph>
+            Please enable the app by clicking the button below, and then click
+            save in your store{" "}
+          </s-paragraph>
+          <s-button
+            onClick={() => {
+              window.open(
+                "https://admin.shopify.com/store/shopishore-developer-store/themes/149173010484/editor?context=apps",
+              );
+            }}
+          >
+            Enable App
+          </s-button>
+        </s-stack>
       </s-banner>
       <s-banner
         heading=" Welcome to Mobile Menu Bar
@@ -83,7 +97,6 @@ export default function Dashboard() {
                   >
                     <s-checkbox
                       label="Enable Our App"
-                      checked={appEnabled}
                       onChange={(e) => setAppEnabled(e.currentTarget.checked)}
                     />
                     <s-button
@@ -111,12 +124,19 @@ export default function Dashboard() {
                               the mobile menu bar on your storefront.
                             </s-paragraph>
                             <s-stack direction="inline" gap="small-200">
-                              <s-button variant="primary">
-                                Enable App Embed
+                              <s-button
+                                variant="primary"
+                                onClick={() => {
+                                  window.open(
+                                    "https://admin.shopify.com/store/shopishore-developer-store/themes/149173010484/editor?context=apps",
+                                  );
+                                }}
+                              >
+                                Enable App
                               </s-button>
+
                               <s-button variant="tertiary" tone="neutral">
-                                {" "}
-                                Refresh status{" "}
+                                Refresh status
                               </s-button>
                             </s-stack>
                           </s-grid>
@@ -141,9 +161,7 @@ export default function Dashboard() {
                     <s-checkbox
                       label="Secure your app"
                       checked={securityEnabled}
-                      onChange={(e) =>
-                        setSecurityEnabled(e.currentTarget.checked)
-                      }
+                      disabled={!securityEnabled}
                     />
 
                     <s-button
@@ -211,8 +229,8 @@ export default function Dashboard() {
               alignItems="center"
             >
               <s-stack gap="small" alignItems="center">
-                <s-text>Total Blocks</s-text>
-                <s-text>10</s-text>
+                <s-heading>Total Blocks</s-heading>
+                <s-text>0</s-text>
                 <s-badge>Fulfilled</s-badge>
               </s-stack>
             </s-grid>
@@ -233,8 +251,8 @@ export default function Dashboard() {
               alignItems="center"
             >
               <s-stack gap="small" alignItems="center">
-                <s-text>Total Countries Block</s-text>
-                <s-text>10</s-text>
+                <s-heading>Total Countries Block</s-heading>
+                <s-text>0</s-text>
                 <s-badge>Fulfilled</s-badge>
               </s-stack>
             </s-grid>
@@ -255,8 +273,8 @@ export default function Dashboard() {
               alignItems="center"
             >
               <s-stack gap="small" alignItems="center">
-                <s-text>Total IPs Block</s-text>
-                <s-text>10</s-text>
+                <s-heading>Total IPs Block</s-heading>
+                <s-text>0</s-text>
                 <s-badge>Fulfilled</s-badge>
               </s-stack>
             </s-grid>
@@ -281,7 +299,7 @@ export default function Dashboard() {
               <s-stack gap="small">
                 <s-stack direction="inline">
                   <s-icon type="globe" />
-                  <s-text>Country Block</s-text>
+                  <s-heading>Country Block</s-heading>
                 </s-stack>
                 <s-text>
                   Block traffic from specific countries to prevent unwanted
@@ -312,7 +330,7 @@ export default function Dashboard() {
               <s-stack gap="small">
                 <s-stack direction="inline">
                   <s-icon type="layout-logo-block" />
-                  <s-text>IP Block</s-text>
+                  <s-heading>IP Block</s-heading>
                 </s-stack>
                 <s-text>
                   Restrict access by blocking specific IP addresses.
@@ -340,7 +358,7 @@ export default function Dashboard() {
               <s-stack gap="small">
                 <s-stack direction="inline">
                   <s-icon type="package-returned" />
-                  <s-text>Customize Layout</s-text>
+                  <s-heading>Customize Layout</s-heading>
                 </s-stack>
                 <s-text>
                   Design and personalize the popup layout shown to blocked

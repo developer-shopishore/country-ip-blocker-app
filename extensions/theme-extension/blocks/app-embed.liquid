@@ -1,0 +1,21 @@
+{% comment %}
+  Country IP Blocker – App Embed
+{% endcomment %}
+
+{% if request.design_mode %}
+  <div style="padding:12px; background:#f6f6f7; border:1px dashed #ccc;">
+    Country IP Blocker is enabled
+  </div>
+{% endif %}
+
+<script>
+  console.log("Country IP Blocker app embed loaded");
+</script>
+
+{% schema %}
+{
+  "name": "Country IP Blocker",
+  "target": "body",
+  "settings": []
+}
+{% endschema %}

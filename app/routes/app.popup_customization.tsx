@@ -78,6 +78,11 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
 /* ===================== COMPONENT ===================== */
 export default function PopupCustomization() {
+  const [step1, setStep1] = useState(false);
+  const [step2, setStep2] = useState(false);
+  const [step3, setStep3] = useState(false);
+  const [mobileView, setMobileView] = useState(true);
+  const [desktopView, setDesktopView] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [logo, setLogo] = useState("");
 
@@ -135,7 +140,6 @@ export default function PopupCustomization() {
         .replaceAll("{{btn}}", data.btn)
         .replaceAll("{{backgroundColor}}", data.style.box.backgroundColor)
         .replaceAll("{{buttonColor}}", data.style.button.backgroundColor)
-        .replaceAll("{{buttonTextColor}}", data.style.button.textColor)
         .replaceAll("{{templateStyle}}", data.templateStyle)
         .replaceAll("{{logoUrl}}", logo)
         .replaceAll("{{typographyStyles}}", `<style>${css}</style>`),
@@ -217,43 +221,123 @@ export default function PopupCustomization() {
                   </s-option>
                 ))}
               </s-select>
+              <s-box padding="small" border="base" borderRadius="small">
+                <s-grid
+                  gridTemplateColumns="1fr auto auto"
+                  gap="small-300"
+                  alignItems="center"
+                >
+                  <s-heading>Title Management</s-heading>
 
-              <s-text-field
-                label="Title"
-                value={data.title}
-                maxLength={30}
-                onInput={(e) => update("title", e.currentTarget.value)}
-              />
-              <TypographyComponent
-                controlBoxConfig={{ controlBoxTitle: "Title Typography" }}
-                onChange={(v) => updateNested(["typography", "title"], v)}
-              />
+                  <s-button
+                    accessibilityLabel="Toggle setup guide"
+                    variant="tertiary"
+                    tone="neutral"
+                    icon={step1 ? "chevron-up" : "chevron-down"}
+                    onClick={() => setStep1(!step1)}
+                  />
+                </s-grid>
+                {step1 && (
+                  <>
+                    <s-stack gap="small">
+                      <s-text-field
+                        label="Title"
+                        value={data.title}
+                        maxLength={30}
+                        onInput={(e) => update("title", e.currentTarget.value)}
+                      />
+                      <TypographyComponent
+                        controlBoxConfig={{
+                          controlBoxTitle: "Title Typography",
+                        }}
+                        onChange={(v) =>
+                          updateNested(["typography", "title"], v)
+                        }
+                      />
+                    </s-stack>
+                  </>
+                )}
+              </s-box>
+              <s-box padding="small" border="base" borderRadius="small">
+                <s-grid
+                  gridTemplateColumns="1fr auto auto"
+                  gap="small-300"
+                  alignItems="center"
+                >
+                  <s-heading>Description Management</s-heading>
 
-              <s-text-area
-                label="Description"
-                value={data.desc}
-                maxLength={150}
-                onInput={(e) => update("desc", e.currentTarget.value)}
-              />
-              <TypographyComponent
-                controlBoxConfig={{ controlBoxTitle: "Description Typography" }}
-                onChange={(v) => updateNested(["typography", "description"], v)}
-              />
+                  <s-button
+                    accessibilityLabel="Toggle setup guide"
+                    variant="tertiary"
+                    tone="neutral"
+                    icon={step2 ? "chevron-up" : "chevron-down"}
+                    onClick={() => setStep2(!step2)}
+                  />
+                </s-grid>
+                {step2 && (
+                  <>
+                    <s-stack gap="small">
+                      <s-text-area
+                        label="Description"
+                        value={data.desc}
+                        maxLength={150}
+                        onInput={(e) => update("desc", e.currentTarget.value)}
+                      />
 
-              <s-text-field
-                label="Button"
-                value={data.btn}
-                maxLength={15}
-                onInput={(e) => update("btn", e.currentTarget.value)}
-              />
-              <TypographyComponent
-                controlBoxConfig={{ controlBoxTitle: "Button Typography" }}
-                onChange={(v) => updateNested(["typography", "button"], v)}
-              />
+                      <TypographyComponent
+                        controlBoxConfig={{
+                          controlBoxTitle: "Description Typography",
+                        }}
+                        onChange={(v) =>
+                          updateNested(["typography", "description"], v)
+                        }
+                      />
+                    </s-stack>
+                  </>
+                )}
+              </s-box>
+              <s-box padding="small" border="base" borderRadius="small">
+                <s-grid
+                  gridTemplateColumns="1fr auto auto"
+                  gap="small-300"
+                  alignItems="center"
+                >
+                  <s-heading>Button Management</s-heading>
+
+                  <s-button
+                    accessibilityLabel="Toggle setup guide"
+                    variant="tertiary"
+                    tone="neutral"
+                    icon={step3 ? "chevron-up" : "chevron-down"}
+                    onClick={() => setStep3(!step3)}
+                  />
+                </s-grid>
+                {step3 && (
+                  <>
+                    <s-stack gap="small">
+                      <s-text-field
+                        label="Button"
+                        value={data.btn}
+                        onInput={(e) => update("btn", e.currentTarget.value)}
+                      />
+
+                      <TypographyComponent
+                        controlBoxConfig={{
+                          controlBoxTitle: "Button Typography",
+                        }}
+                        onChange={(v) =>
+                          updateNested(["typography", "button"], v)
+                        }
+                      />
+                    </s-stack>
+                  </>
+                )}
+              </s-box>
               <s-text>Upload Logo</s-text>
               <s-box
                 border="base"
                 borderStyle="dashed"
+                borderColor="strong"
                 padding="large"
                 onClick={() => fileInputRef.current?.click()}
                 onDragOver={(e) => {
@@ -289,22 +373,54 @@ export default function PopupCustomization() {
             </s-stack>
 
             {/* RIGHT */}
+
             <s-grid-item gridColumn="span 1">
-              <s-text>
+              <s-stack direction="inline" justifyContent="space-between">
                 <s-stack direction="inline">
                   <s-icon type="text-title" />
                   Live Preview
                 </s-stack>
-              </s-text>
-              <iframe
-                srcDoc={preview}
-                title="Popup Preview"
-                style={{
-                  width: "100%",
-                  height: "290px",
-                  border: "none",
-                }}
-              />
+                <s-stack direction="inline" gap="small-400" alignItems="end">
+                  <s-icon
+                    onClick={() => {
+                      setMobileView(true);
+                      setDesktopView(false);
+                    }}
+                    type="mobile"
+                  />
+                  <s-icon
+                    onClick={() => {
+                      setMobileView(false);
+                      setDesktopView(true);
+                    }}
+                    type="desktop"
+                  />
+                </s-stack>
+              </s-stack>
+              {/* MOBILE VIEW */}
+              {mobileView && (
+                <iframe
+                  srcDoc={preview}
+                  title="Popup Preview"
+                  style={{
+                    width: "100%",
+                    height: "260px",
+                    border: "none",
+                  }}
+                />
+              )}
+              {/* DESKTOP VIEW */}
+              {desktopView && (
+                <iframe
+                  srcDoc={preview}
+                  title="Popup Preview"
+                  style={{
+                    width: "100%",
+                    height: "260px",
+                    border: "none",
+                  }}
+                />
+              )}
             </s-grid-item>
           </s-grid>
         </s-section>
