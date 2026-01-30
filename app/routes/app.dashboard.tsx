@@ -11,6 +11,21 @@ export default function Dashboard() {
   const completedSteps = [appEnabled, securityEnabled].filter(Boolean).length;
   const totalSteps = 2;
 
+  // handle review enabled
+  const handleReviewEnabled = async () => {
+    try {
+      const result = await shopify.reviews.request();
+      if (!result.success) {
+        console.log(
+          `Review modal not displayed. Reason: ${result.code}: ${result.message}`,
+        );
+      }
+      // if result.success *is* true, then review modal is displayed
+    } catch (error) {
+      console.error("Error requesting review:", error);
+    }
+    setAppEnabled(true);
+  };
   return (
     <s-page>
       <s-banner heading="App Disabled" tone="warning" dismissible>
@@ -31,7 +46,7 @@ export default function Dashboard() {
       {closeGuide && (
         <s-section>
           <s-grid gap="base">
-            <s-grid gap="small-200">
+            <s-grid gap="small">
               <s-grid
                 gridTemplateColumns="1fr auto auto"
                 gap="small-300"
@@ -124,7 +139,7 @@ export default function Dashboard() {
                     padding="small"
                   >
                     <s-checkbox
-                      label="Enable Security Protection Settings"
+                      label="Secure your app"
                       checked={securityEnabled}
                       onChange={(e) =>
                         setSecurityEnabled(e.currentTarget.checked)
@@ -152,11 +167,16 @@ export default function Dashboard() {
                         >
                           <s-grid gap="small-200">
                             <s-paragraph>
-                              Enable settings like disable right click, disable
-                              coping text and much more.
+                              Review and enable essential security settings to
+                              keep your data safe.
                             </s-paragraph>
                             <s-stack direction="inline" gap="small-200">
-                              <s-button variant="primary">Review</s-button>
+                              <s-button
+                                variant="primary"
+                                onClick={handleReviewEnabled}
+                              >
+                                Review
+                              </s-button>
                             </s-stack>
                           </s-grid>
                           <s-box maxBlockSize="80px" maxInlineSize="80px">
@@ -258,13 +278,19 @@ export default function Dashboard() {
               gap="small"
               alignItems="center"
             >
-              <s-stack gap="small" alignItems="center">
+              <s-stack gap="small">
                 <s-stack direction="inline">
                   <s-icon type="globe" />
                   <s-text>Country Block</s-text>
                 </s-stack>
-                <s-text>10</s-text>
-                <s-badge>Fulfilled</s-badge>
+                <s-text>
+                  Block traffic from specific countries to prevent unwanted
+                  access.
+                </s-text>
+                <s-paragraph>No countries blocked</s-paragraph>
+                <s-button href="/app/country_ip_blocker">
+                  Manage Countries
+                </s-button>
               </s-stack>
             </s-grid>
           </s-box>
@@ -283,13 +309,16 @@ export default function Dashboard() {
               gap="small"
               alignItems="center"
             >
-              <s-stack gap="small" alignItems="center">
+              <s-stack gap="small">
                 <s-stack direction="inline">
                   <s-icon type="layout-logo-block" />
                   <s-text>IP Block</s-text>
                 </s-stack>
-                <s-text>10</s-text>
-                <s-badge>Fulfilled</s-badge>
+                <s-text>
+                  Restrict access by blocking specific IP addresses.
+                </s-text>
+                <s-paragraph>No IPs blocked</s-paragraph>
+                <s-button href="/app/country_ip_blocker">Manage IPs</s-button>
               </s-stack>
             </s-grid>
           </s-box>
@@ -308,16 +337,18 @@ export default function Dashboard() {
               gap="small"
               alignItems="center"
             >
-              <s-stack gap="small" alignItems="center">
+              <s-stack gap="small">
                 <s-stack direction="inline">
-                  <s-icon
-                    type="package-returned
-"
-                  />
+                  <s-icon type="package-returned" />
                   <s-text>Customize Layout</s-text>
                 </s-stack>
-                <s-text>10</s-text>
-                <s-badge>Fulfilled</s-badge>
+                <s-text>
+                  Design and personalize the popup layout shown to blocked
+                  users.
+                </s-text>
+                <s-button href="/app/popup_customization">
+                  Manage Layout
+                </s-button>
               </s-stack>
             </s-grid>
           </s-box>
