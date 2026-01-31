@@ -1,9 +1,10 @@
-import { Form, useLoaderData } from "react-router";
+import { data, Form, useLoaderData } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { authenticate } from "../shopify.server";
 import prisma from "app/db.server";
 import { BASE_TEMPLATE } from "../preview/popup";
+import { BASE_TEMPLATE1 } from "../preview/popup1";
 import {
   TypographyComponent,
   TypographySettings,
@@ -53,6 +54,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     { section: "DESCRIPTION", typography: parseJSON("typography.description") },
     { section: "BUTTON", typography: parseJSON("typography.button") },
     { section: "BOX", backgroundColor: form.get("boxBg") },
+    { section: "BUTTON", buttonColor: form.get("buttonColor") },
   ];
 
   for (const style of styles) {
@@ -81,12 +83,12 @@ export default function PopupCustomization() {
   const [step1, setStep1] = useState(false);
   const [step2, setStep2] = useState(false);
   const [step3, setStep3] = useState(false);
-  const [mobileView, setMobileView] = useState(true);
-  const [desktopView, setDesktopView] = useState(false);
+  const [mobileView, setMobileView] = useState(false);
+  const [desktopView, setDesktopView] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
   const [logo, setLogo] = useState("");
 
-  const [data, setData] = useState({
+  const [popupData, setPopupData] = useState({
     templateStyle: "Minimal",
     title: "Access Redirect",
     desc: "We apologize, access is not available in your region.",
@@ -103,13 +105,14 @@ export default function PopupCustomization() {
   });
 
   const [preview, setPreview] = useState(BASE_TEMPLATE);
+  const [preview1, setPreview1] = useState(BASE_TEMPLATE1);
 
   /* ---------- Helpers ---------- */
   const update = (key: string, value: any) =>
-    setData((p) => ({ ...p, [key]: value }));
+    setPopupData((p) => ({ ...p, [key]: value }));
 
   const updateNested = (path: string[], value: any) =>
-    setData((p: any) => {
+    setPopupData((p: any) => {
       const copy = structuredClone(p);
       let ref = copy;
       path.slice(0, -1).forEach((k) => (ref = ref[k]));
@@ -129,22 +132,41 @@ export default function PopupCustomization() {
   /* ---------- Live Preview ---------- */
   useEffect(() => {
     const css = `
-      ${typographyToCSSForSelector(".popup-title", data.typography.title)}
-      ${typographyToCSSForSelector(".popup-description", data.typography.description)}
-      ${typographyToCSSForSelector(".popup-button", data.typography.button)}
+      ${typographyToCSSForSelector(".popup-title", popupData.typography.title)}
+      ${typographyToCSSForSelector(".popup-description", popupData.typography.description)}
+      ${typographyToCSSForSelector(".popup-button", popupData.typography.button)}
     `;
 
     setPreview(
-      BASE_TEMPLATE.replaceAll("{{title}}", data.title)
-        .replaceAll("{{desc}}", data.desc)
-        .replaceAll("{{btn}}", data.btn)
-        .replaceAll("{{backgroundColor}}", data.style.box.backgroundColor)
-        .replaceAll("{{buttonColor}}", data.style.button.backgroundColor)
-        .replaceAll("{{templateStyle}}", data.templateStyle)
+      BASE_TEMPLATE.replaceAll("{{title}}", popupData.title)
+        .replaceAll("{{desc}}", popupData.desc)
+        .replaceAll("{{btn}}", popupData.btn)
+        .replaceAll("{{backgroundColor}}", popupData.style.box.backgroundColor)
+        .replaceAll("{{buttonColor}}", popupData.style.button.backgroundColor)
+        .replaceAll("{{templateStyle}}", popupData.templateStyle)
         .replaceAll("{{logoUrl}}", logo)
         .replaceAll("{{typographyStyles}}", `<style>${css}</style>`),
     );
-  }, [data, logo]);
+  }, [popupData, logo]);
+
+  useEffect(() => {
+    const css = `
+      ${typographyToCSSForSelector(".popup-title1", popupData.typography.title)}
+      ${typographyToCSSForSelector(".popup-description1", popupData.typography.description)}
+      ${typographyToCSSForSelector(".popup-button1", popupData.typography.button)}
+    `;
+
+    setPreview(
+      BASE_TEMPLATE1.replaceAll("{{title1}}", popupData.title)
+        .replaceAll("{{desc1}}", popupData.desc)
+        .replaceAll("{{btn1}}", popupData.btn)
+        .replaceAll("{{backgroundColor1}}", popupData.style.box.backgroundColor)
+        .replaceAll("{{buttonColor1}}", popupData.style.button.backgroundColor)
+        .replaceAll("{{templateStyle1}}", popupData.templateStyle)
+        .replaceAll("{{logoUrl1}}", logo)
+        .replaceAll("{{typographyStyles1}}", `<style>${css}</style>`),
+    );
+  }, [popupData, logo]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const fileToBase64 = (file: File): Promise<string> => {
@@ -174,29 +196,29 @@ export default function PopupCustomization() {
     <Form method="post" data-save-bar>
       {/* hidden fields */}
       {["templateStyle", "title", "desc", "btn"].map((k) => (
-        <input key={k} type="hidden" name={k} value={(data as any)[k]} />
+        <input key={k} type="hidden" name={k} value={(popupData as any)[k]} />
       ))}
 
       <input
         type="hidden"
         name="boxBg"
-        value={data.style.box.backgroundColor}
+        value={popupData.style.box.backgroundColor}
       />
 
       <input
         type="hidden"
         name="typography.title"
-        value={JSON.stringify(data.typography.title)}
+        value={JSON.stringify(popupData.typography.title)}
       />
       <input
         type="hidden"
         name="typography.description"
-        value={JSON.stringify(data.typography.description)}
+        value={JSON.stringify(popupData.typography.description)}
       />
       <input
         type="hidden"
         name="typography.button"
-        value={JSON.stringify(data.typography.button)}
+        value={JSON.stringify(popupData.typography.button)}
       />
 
       <s-page heading="Popup Customization">
@@ -212,7 +234,7 @@ export default function PopupCustomization() {
             <s-stack gap="small">
               <s-select
                 label="Template Style"
-                value={data.templateStyle}
+                value={popupData.templateStyle}
                 onChange={(e) => update("templateStyle", e.currentTarget.value)}
               >
                 {["Minimal", "Modern", "Bold", "Custom"].map((v) => (
@@ -242,7 +264,7 @@ export default function PopupCustomization() {
                     <s-stack gap="small">
                       <s-text-field
                         label="Title"
-                        value={data.title}
+                        value={popupData.title}
                         maxLength={30}
                         onInput={(e) => update("title", e.currentTarget.value)}
                       />
@@ -279,7 +301,7 @@ export default function PopupCustomization() {
                     <s-stack gap="small">
                       <s-text-area
                         label="Description"
-                        value={data.desc}
+                        value={popupData.desc}
                         maxLength={150}
                         onInput={(e) => update("desc", e.currentTarget.value)}
                       />
@@ -317,7 +339,7 @@ export default function PopupCustomization() {
                     <s-stack gap="small">
                       <s-text-field
                         label="Button"
-                        value={data.btn}
+                        value={popupData.btn}
                         onInput={(e) => update("btn", e.currentTarget.value)}
                       />
 
@@ -333,6 +355,42 @@ export default function PopupCustomization() {
                   </>
                 )}
               </s-box>
+              <s-grid gridTemplateColumns="repeat(2, 1fr)" gap="small">
+                <s-color-field
+                  name="backgroundColor"
+                  label="Background Color"
+                  value={popupData.style.box.backgroundColor}
+                  onChange={(e) =>
+                    setPopupData({
+                      ...popupData,
+                      style: {
+                        ...popupData.style,
+                        box: {
+                          ...popupData.style.box,
+                          backgroundColor: e.currentTarget.value,
+                        },
+                      },
+                    })
+                  }
+                />
+                <s-color-field
+                  name="buttonColor"
+                  label="Button Color"
+                  value={popupData.style.button.backgroundColor}
+                  onChange={(e) =>
+                    setPopupData({
+                      ...popupData,
+                      style: {
+                        ...popupData.style,
+                        button: {
+                          ...popupData.style.button,
+                          backgroundColor: e.currentTarget.value,
+                        },
+                      },
+                    })
+                  }
+                />
+              </s-grid>
               <s-text>Upload Logo</s-text>
               <s-box
                 border="base"
@@ -397,18 +455,6 @@ export default function PopupCustomization() {
                   />
                 </s-stack>
               </s-stack>
-              {/* MOBILE VIEW */}
-              {mobileView && (
-                <iframe
-                  srcDoc={preview}
-                  title="Popup Preview"
-                  style={{
-                    width: "100%",
-                    height: "260px",
-                    border: "none",
-                  }}
-                />
-              )}
               {/* DESKTOP VIEW */}
               {desktopView && (
                 <iframe
@@ -416,7 +462,19 @@ export default function PopupCustomization() {
                   title="Popup Preview"
                   style={{
                     width: "100%",
-                    height: "260px",
+                    height: "100%",
+                    border: "none",
+                  }}
+                />
+              )}
+              {/* MOBILE VIEW */}
+              {mobileView && (
+                <iframe
+                  srcDoc={preview1}
+                  title="Popup Preview1"
+                  style={{
+                    width: "100%",
+                    height: "100%",
                     border: "none",
                   }}
                 />

@@ -60,7 +60,7 @@ button.popup-button {
   </style>
 
   <body>
-      <div class="Preview-page {{templateStyle}} " style="background-color: {{backgroundColor}};">
+      <div class="Preview-page {{templateStyle}} " style="background-color: {{backgroundColor}}; width: 88%;">
         <div class="logo">
         <img src="{{logoUrl}}" alt="Logo" style="max-width:100px; height:70px;"/>
 </div>
